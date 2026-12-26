@@ -33,8 +33,8 @@ java -jar .\target\bookapi.jar
 
 ```powershell
 $url = 'http://localhost:8080/api/books'
-$body = '{"title":"The Time Machine","author":"H. G. Wells","isbn":"00123","publishedYear":1895}'
-$book = Invoke-RestMethod -Uri $url -Method Post -ContentType 'application/json' -Body $body
+$body = '{"title":"رجال في الشمس","author":"غسان كنفاني","isbn":"9789963610853","publishedYear":1963}'
+$book = Invoke-RestMethod -Uri $url -Method Post -ContentType 'application/json; charset=utf-8' -Body $body
 Invoke-RestMethod -Uri $url
 Invoke-RestMethod -Uri "$url/$($book.id)" -Method Delete
 ```
@@ -82,12 +82,12 @@ curl.exe -i http://localhost:8080/api/books
 
 ### نجاح البناء والاختبارات على GitHub Actions
 
-تعرض اللقطة [التشغيل رقم 4](https://github.com/Maan-Alshareef/SE3-HOME-WORKS/actions/runs/52008877620) بعد الدفع إلى فرع `main`. نجحت مهمة `build` وأعاد التطبيق استجابة `HTTP 200` لقائمة الكتب.
+تعرض اللقطة [تفاصيل التشغيل رقم 5](https://github.com/Maan-Alshareef/SE3-HOME-WORKS/actions/runs/52010377059/job/160811095891). نجح بناء المشروع وتشغيل الحاوية والتحقق من استجابتها وتنفيذ طلبات الاختبار الـ12. انتهت المهمة خلال 41 ثانية.
 
 ![نجاح مهمة البناء في GitHub Actions](screenshots/GitHub-Actions.png)
 
 ### تشغيل التطبيق عبر Docker
 
-تظهر الحاوية `bookapi-1` على المنفذ `8080`، ويعرض المتصفح بيانات كتاب **Clean Code** بصيغة JSON عند طلب `GET /api/books`.
+تظهر الحاوية `bookapi-1` على المنفذ `8080`، ويعرض المتصفح بيانات كتاب **رجال في الشمس** لغسان كنفاني بصيغة JSON عند طلب `GET /api/books`.
 
 ![حاوية Docker واستجابة تطبيق الكتب في المتصفح](screenshots/Docker.png)
