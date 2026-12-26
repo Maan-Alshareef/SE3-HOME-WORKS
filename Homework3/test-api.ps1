@@ -22,7 +22,7 @@ function Invoke-BookCheck($Method, $Expected, $Body = $null, $Suffix = '') {
     if ($response.Content) { ConvertFrom-Json -InputObject $response.Content }
 }
 
-$sample = @{ title = 'Book API demo'; author = 'Test Author'; isbn = '00123'; publishedYear = 2024 }
+$sample = @{ title = 'Open: An Autobiography'; author = 'Andre Agassi'; isbn = '9780307388407'; publishedYear = 2010 }
 $null = Invoke-BookCheck GET 200
 foreach ($field in 'title', 'author') {
     foreach ($value in @('', '   ', $null)) {

@@ -10,59 +10,125 @@
 - يوسف عمران الحمادة
 - بتول ياسر عيسى
 
-## التشغيل المحلي على Windows
+## تشغيل التطبيق
 
-افتح مجلد `Homework3` الذي يحتوي على `pom.xml` في VS Code وافتح PowerShell من داخله. تحتاج إلى JDK 21 أو 25 واتصال بالإنترنت عند البناء الأول. يتولّى Maven Wrapper تنزيل Maven.
+**تبدأ قائمة الكتب فارغة `[]` مع كل تشغيل جديد للتطبيق.** يضيف المستخدم الكتب بنفسه. تُحفظ البيانات في الذاكرة فقط، لذلك تبقى عند تحديث المتصفح وتُمسح عند إعادة تشغيل التطبيق.
+
+### باستخدام Docker Compose
+
+افتح Docker Desktop، ثم افتح PowerShell داخل مجلد `Homework3` الذي يحتوي على `docker-compose.yml` ونفّذ الأمر التالي.
+
+```powershell
+docker compose up --build
+```
+
+انتظر ظهور `Started BookapiApplication` واترك النافذة مفتوحة. افتح [قائمة الكتب](http://localhost:8080/api/books) أو استخدم خطوات الاختبار أدناه.
+
+### تشغيل محلي اختياري باستخدام Java
+
+اختر طريقة تشغيل واحدة فقط لأن الطريقتين تستخدمان المنفذ `8080`. يتطلب التشغيل المحلي JDK 21 أو 25 واتصالاً بالإنترنت عند البناء الأول. من مجلد `Homework3` على Windows نفّذ الأمرين التاليين.
 
 ```powershell
 .\mvnw.cmd -B package
 java -jar .\target\bookapi.jar
 ```
 
-اترك النافذة مفتوحة. افتح [قائمة الكتب](http://localhost:8080/api/books) وستظهر قائمة فارغة `[]` في البداية. لإيقاف الخادم اضغط Ctrl+C. في Linux وmacOS استخدم `sh mvnw -B package` ثم `java -jar target/bookapi.jar`.
+على Linux وmacOS استخدم `sh mvnw -B package` ثم `java -jar target/bookapi.jar`.
 
-## تجربة الطلبات
+## الاختبار اليدوي خطوة بخطوة
 
-نفّذ الأمر التالي في نافذة PowerShell 7 ثانية داخل مجلد المشروع أثناء تشغيل الخادم محليًا أو عبر Docker.
+افتح نافذة **PowerShell 7** ثانية داخل مجلد `Homework3`. نفّذ الخطوات بالترتيب في النافذة نفسها للاحتفاظ بعنوان الخدمة ورقم الكتاب.
+
+### 1. عرض القائمة قبل الإضافة
+
+```powershell
+$url = 'http://localhost:8080/api/books'
+curl.exe -i $url
+```
+
+النتيجة المتوقعة هي `200 OK` مع `[]` عند التشغيل الجديد. إذا سبق أن أضفت كتباً في الجلسة نفسها فستظهر هنا.
+
+### 2. إضافة كتاب رياضي
+
+يستخدم المثال [السيرة الذاتية للاعب التنس أندريه أغاسي](https://www.penguinrandomhouse.com/books/1051/open-by-andre-agassi/) في طبعتها الورقية لعام 2010. يمكنك اختيار كتاب آخر بتغيير الحقول. نفّذ هذه الخطوة مرة واحدة، فكل طلب إضافة ناجح ينشئ سجلاً جديداً.
+
+```powershell
+$body = @{
+    title = 'Open: An Autobiography'
+    author = 'Andre Agassi'
+    isbn = '9780307388407'
+    publishedYear = 2010
+} | ConvertTo-Json
+
+$book = Invoke-RestMethod -Uri $url -Method Post -ContentType 'application/json; charset=utf-8' -Body $body -StatusCodeVariable status
+$status
+$book
+```
+
+تظهر الحالة `201` وبيانات الكتاب مع رقم `id` يولّده التطبيق. احتفظ بقيمة `$book` لاستخدامها عند الحذف.
+
+### 3. التحقق من ظهور الكتاب
+
+```powershell
+curl.exe -i $url
+```
+
+تظهر الحالة `200` والقائمة التي تتضمن الكتاب. يمكنك أيضاً تحديث [صفحة الكتب](http://localhost:8080/api/books). **توقّف هنا إذا أردت إبقاء الكتاب في القائمة.**
+
+### 4. التحقق من رفض عنوان فارغ
+
+```powershell
+$reply = Invoke-WebRequest -Uri $url -Method Post -ContentType 'application/json' -Body '{"title":"","author":"Andre Agassi"}' -SkipHttpErrorCheck
+$reply.StatusCode
+$reply.Content
+```
+
+المتوقع `400` مع رسالة `Title is required.`
+
+### 5. التحقق من رفض مؤلف فارغ
+
+```powershell
+$reply = Invoke-WebRequest -Uri $url -Method Post -ContentType 'application/json' -Body '{"title":"Open: An Autobiography","author":""}' -SkipHttpErrorCheck
+$reply.StatusCode
+$reply.Content
+```
+
+المتوقع `400` مع رسالة `Author is required.` لا يضيف التطبيق أي كتاب في الخطوتين 4 و5.
+
+### 6. حذف الكتاب عند الرغبة
+
+ينطبق الحذف على الرقم الذي أعاده الخادم في الخطوة 2 فقط. نفّذ الأمر التالي عندما تنتهي من معاينة الكتاب.
+
+```powershell
+curl.exe -i -X DELETE "$url/$($book.id)"
+```
+
+المتوقع `204 No Content`. حدّث صفحة الكتب للتحقق من اختفاء ذلك السجل وبقاء أي كتب أخرى.
+
+### 7. تجربة حذف الرقم نفسه مجدداً
+
+```powershell
+curl.exe -i -X DELETE "$url/$($book.id)"
+```
+
+المتوقع `404` مع رسالة تفيد بأن الكتاب غير موجود.
+
+## الاختبار التلقائي
+
+يمكن تشغيل هذا الاختبار بشكل مستقل أثناء عمل الخادم. من نافذة PowerShell 7 داخل مجلد `Homework3` نفّذ الأمر التالي.
 
 ```powershell
 .\test-api.ps1
 ```
 
-يتحقق السكربت من الاستجابات ويضيف كتابًا تجريبيًا ويحذفه باستخدام الرقم الذي أعاده الخادم. إذا منع Windows تشغيل السكربت يمكنك تجربة هذه الأوامر يدويًا.
+ينفذ السكربت 12 طلباً. يفحص القائمة، ويجرّب ست حالات لعنوان أو مؤلف فارغ أو مكوّن من مسافات أو بقيمة `null`، ثم يضيف نسخة مؤقتة من الكتاب ويتحقق من ظهورها ويحذفها ويختبر تكرار الحذف ويفحص القائمة مجدداً. يستخدم رقم النسخة التي أضافها، فتظل الكتب التي أضفتها يدوياً محفوظة حتى لو كان لها العنوان نفسه.
 
-```powershell
-$url = 'http://localhost:8080/api/books'
-$body = '{"title":"رجال في الشمس","author":"غسان كنفاني","isbn":"9789963610853","publishedYear":1963}'
-$book = Invoke-RestMethod -Uri $url -Method Post -ContentType 'application/json; charset=utf-8' -Body $body
-Invoke-RestMethod -Uri $url
-Invoke-RestMethod -Uri "$url/$($book.id)" -Method Delete
-```
+عند النجاح يظهر `All 12 checks passed.`
 
-| الطلب | النتيجة |
-|---|---|
-| GET /api/books | 200 مع قائمة JSON |
-| POST /api/books | 201 مع الكتاب ورقم جديد يولده التطبيق |
-| POST بعنوان أو مؤلف مفقود أو فارغ أو مسافات فقط | 400 مع السبب في message |
-| DELETE /api/books/{id} | 204 عند النجاح دون محتوى |
-| DELETE لرقم غير موجود | 404 مع رسالة توضيحية |
+## إيقاف التطبيق
 
-## التشغيل عبر Docker
+من مجلد المشروع نفّذ `docker compose down` عند استخدام Docker، أو اضغط `Ctrl+C` في نافذة تشغيل Java عند التشغيل المحلي.
 
-أوقف الخادم المحلي أولاً لتحرير المنفذ 8080. افتح Docker Desktop وشغّل الأمر التالي من مجلد المشروع.
-
-```powershell
-docker compose up --build
-```
-
-يبني Docker التطبيق باستخدام Maven ثم يشغّل ملف JAR في صورة Java 21. للتحقق من أن الحاوية تستجيب نفّذ في نافذة ثانية ما يلي لعرض حالة الحاوية واستجابة التطبيق.
-
-```powershell
-docker compose ps
-curl.exe -i http://localhost:8080/api/books
-```
-
-للإيقاف نفّذ `docker compose down`.
 
 ## كيف تتعاون الطبقات؟
 
@@ -88,6 +154,6 @@ curl.exe -i http://localhost:8080/api/books
 
 ### تشغيل التطبيق عبر Docker
 
-تظهر الحاوية `bookapi-1` على المنفذ `8080`، ويعرض المتصفح بيانات كتاب **رجال في الشمس** لغسان كنفاني بصيغة JSON عند طلب `GET /api/books`.
+التُقطت هذه الصورة بعد إضافة كتاب يدويًا في جلسة سابقة. تظهر الحاوية `bookapi-1` على المنفذ `8080`، ويعرض المتصفح بيانات كتاب **رجال في الشمس** لغسان كنفاني بصيغة JSON عند طلب `GET /api/books`.
 
 ![حاوية Docker واستجابة تطبيق الكتب في المتصفح](screenshots/Docker.png)
