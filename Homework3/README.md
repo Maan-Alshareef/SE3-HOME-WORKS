@@ -67,5 +67,5 @@ curl.exe -i http://localhost:8080/api/books
 
 ## GitHub Actions
 
-ملف [build.yml](../.github/workflows/build.yml) موجود في جذر المستودع ضمن مجلد مسارات العمل. عند كل دفع إلى GitHub ينفّذ الأمر `mvn -B package` داخل `Homework3` باستخدام Java 21. يمكن متابعة النتيجة من [صفحة البناء](https://github.com/Maan-Alshareef/se3-lab01-invoice-team1723236725/actions/workflows/build.yml).
+ملف [build.yml](../.github/workflows/build.yml) موجود في جذر المستودع ضمن مجلد مسارات العمل. عند كل دفع إلى GitHub ينفّذ الأمر `mvn -B package` داخل `Homework3` باستخدام Java 21. يمكن متابعة النتيجة من [صفحة البناء](https://github.com/Maan-Alshareef/SE3-HOME-WORKS/actions/workflows/build.yml).
 بعد البناء يشغّل GitHub Actions التطبيق عبر Docker Compose، ويعرض حالة الحاوية واستجابة GET في ملخص التشغيل، ثم ينفّذ طلبات الاختبار الـ12 ويوقف الحاوية.
