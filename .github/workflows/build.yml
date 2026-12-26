@@ -17,3 +17,25 @@ jobs:
           cache: maven
           cache-dependency-path: Homework3/pom.xml
       - run: mvn -B package
+      - name: Start Book API with Docker Compose
+        run: docker compose up --build -d
+      - name: Verify Docker response
+        run: |
+          curl --fail --retry 15 --retry-delay 2 --retry-all-errors -sS http://127.0.0.1:8080/api/books > /dev/null
+          {
+            echo '### Docker Compose · Book API'
+            echo '```text'
+            echo '$ docker compose ps'
+            docker compose ps --format 'table {{.Service}}\t{{.Status}}\t{{.Ports}}'
+            echo
+            echo '$ curl -i http://127.0.0.1:8080/api/books'
+            curl -fsi http://127.0.0.1:8080/api/books
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check all 12 API requests
+        shell: pwsh
+        run: ./test-api.ps1
+      - name: Stop the test container
+        if: always()
+        run: docker compose down
