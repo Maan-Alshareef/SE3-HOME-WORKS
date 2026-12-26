@@ -1,6 +1,14 @@
 # إدارة الكتب | Book API
 
-وظيفة عملية لتطبيق الطبقات والتكامل المستمر وDocker. يستخدم المشروع Java 21 وSpring Boot 4.2.1 وMaven. أعد تشغيل التطبيق لتفريغ قائمة الكتب الموجودة في الذاكرة.
+وظيفة عملية لتطبيق الطبقات والتكامل المستمر وDocker. يستخدم المشروع Java 21 وSpring Boot 4.2.1 وMaven. تُخزّن الكتب في الذاكرة وتُمسح عند إعادة تشغيل التطبيق.
+
+## أعضاء الفريق 51
+
+- معن حمد الشريف
+- وليد خالد شروف
+- مازن محمد عماد الدين الحمصي
+- يوسف عمران الحمادة
+- بتول ياسر عيسى
 
 ## التشغيل المحلي على Windows
 
@@ -47,7 +55,7 @@ Invoke-RestMethod -Uri "$url/$($book.id)" -Method Delete
 docker compose up --build
 ```
 
-يبني Docker التطبيق باستخدام Maven ثم يشغّل ملف JAR في صورة Java 21. للتحقق من أن الحاوية تستجيب نفّذ في نافذة ثانية ما يلي والتقط صورة تظهر الحاوية والاستجابة معًا.
+يبني Docker التطبيق باستخدام Maven ثم يشغّل ملف JAR في صورة Java 21. للتحقق من أن الحاوية تستجيب نفّذ في نافذة ثانية ما يلي لعرض حالة الحاوية واستجابة التطبيق.
 
 ```powershell
 docker compose ps
@@ -69,3 +77,17 @@ curl.exe -i http://localhost:8080/api/books
 
 ملف [build.yml](../.github/workflows/build.yml) موجود في جذر المستودع ضمن مجلد مسارات العمل. عند كل دفع إلى GitHub ينفّذ الأمر `mvn -B package` داخل `Homework3` باستخدام Java 21. يمكن متابعة النتيجة من [صفحة البناء](https://github.com/Maan-Alshareef/SE3-HOME-WORKS/actions/workflows/build.yml).
 بعد البناء يشغّل GitHub Actions التطبيق عبر Docker Compose، ويعرض حالة الحاوية واستجابة GET في ملخص التشغيل، ثم ينفّذ طلبات الاختبار الـ12 ويوقف الحاوية.
+
+## نتائج التشغيل
+
+### نجاح البناء والاختبارات على GitHub Actions
+
+تعرض اللقطة [التشغيل رقم 4](https://github.com/Maan-Alshareef/SE3-HOME-WORKS/actions/runs/52008877620) بعد الدفع إلى فرع `main`. نجحت مهمة `build` وأعاد التطبيق استجابة `HTTP 200` لقائمة الكتب.
+
+![نجاح مهمة البناء في GitHub Actions](screenshots/GitHub-Actions.png)
+
+### تشغيل التطبيق عبر Docker
+
+تظهر الحاوية `bookapi-1` على المنفذ `8080`، ويعرض المتصفح بيانات كتاب **Clean Code** بصيغة JSON عند طلب `GET /api/books`.
+
+![حاوية Docker واستجابة تطبيق الكتب في المتصفح](screenshots/Docker.png)
