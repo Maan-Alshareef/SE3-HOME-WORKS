@@ -148,9 +148,11 @@ curl.exe -i -X DELETE "$url/$($book.id)"
 
 ### نجاح البناء والاختبارات على GitHub Actions
 
-تعرض اللقطة [تفاصيل التشغيل رقم 5](https://github.com/Maan-Alshareef/SE3-HOME-WORKS/actions/runs/52010377059/job/160811095891). نجح بناء المشروع وتشغيل الحاوية والتحقق من استجابتها وتنفيذ طلبات الاختبار الـ12. انتهت المهمة خلال 41 ثانية.
+تُظهر [خلاصة التشغيل رقم 9](https://github.com/Maan-Alshareef/SE3-HOME-WORKS/actions/runs/52016455857) حالة **Success** في المحاولة الثالثة. استغرقت مهمة `build` 46 ثانية، وبلغت مدة التشغيل الكلية دقيقة وثانيتين. استجاب التطبيق داخل Docker للطلب `GET /api/books` برمز `HTTP 200` وقائمة فارغة `[]` قبل إضافة أي كتاب.
 
-![نجاح مهمة البناء في GitHub Actions](screenshots/GitHub-Actions.png)
+[![نجاح البناء واستجابة خدمة الكتب في GitHub Actions](screenshots/GitHub-Actions.png)](screenshots/GitHub-Actions.png)
+
+[عرض لقطة النجاح بالحجم الكامل](screenshots/GitHub-Actions.png)
 
 ### تشغيل التطبيق عبر Docker
 
